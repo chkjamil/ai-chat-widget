@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaSuite — On-Premises Business Management Software</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        nav {
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 40px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: #1a56db;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+            .logo-text span {
+                color: #1a56db;
+            }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+            .nav-links a {
+                text-decoration: none;
+                color: #64748b;
+                font-size: 14px;
+                font-weight: 500;
+                transition: color .15s;
+            }
+
+                .nav-links a:hover {
+                    color: #1a56db;
+                }
+
+                .nav-links a.nav-cta {
+                    background: #1a56db;
+                    color: #fff !important;
+                    padding: 9px 20px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    text-decoration: none;
+                    transition: filter .15s;
+                }
+
+                    .nav-links a.nav-cta:hover {
+                        color: #fff !important;
+                        filter: brightness(1.1);
+                    }
+
+        @media (max-width: 640px) {
+            .nav-links a:not(.nav-cta) {
+                display: none;
+            }
+        }
+
+        /* Powered-by ribbon */
+        .ribbon {
+            background: #eff6ff;
+            border-bottom: 1px solid #bfdbfe;
+            padding: 9px 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #1e40af;
+        }
+
+            .ribbon a {
+                color: #1a56db;
+                font-weight: 600;
+                text-decoration: none;
+            }
+
+                .ribbon a:hover {
+                    text-decoration: underline;
+                }
+
+        .hero {
+            max-width: 860px;
+            margin: 80px auto 64px;
+            padding: 0 24px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #1a56db;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .hero h1 {
+            font-size: clamp(34px, 5.5vw, 56px);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 22px;
+            letter-spacing: -.03em;
+        }
+
+            .hero h1 em {
+                font-style: normal;
+                color: #1a56db;
+            }
+
+        .hero p {
+            font-size: 19px;
+            color: #475569;
+            max-width: 580px;
+            margin: 0 auto 38px;
+            line-height: 1.65;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: #1a56db;
+            color: #fff;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: filter .15s;
+        }
+
+            .btn-primary:hover {
+                filter: brightness(1.1);
+            }
+
+        .btn-ghost {
+            background: #fff;
+            color: #1a56db;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 2px solid #1a56db;
+            transition: background .15s;
+        }
+
+            .btn-ghost:hover {
+                background: #eff6ff;
+            }
+
+        .trust-bar {
+            display: flex;
+            gap: 32px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 20px 24px;
+            margin-bottom: 72px;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .section-label {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a56db;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: clamp(26px, 3.5vw, 36px);
+            font-weight: 800;
+            margin-bottom: 14px;
+            letter-spacing: -.02em;
+        }
+
+        .section-sub {
+            text-align: center;
+            color: #64748b;
+            font-size: 17px;
+            max-width: 540px;
+            margin: 0 auto 48px;
+        }
+
+        .modules {
+            max-width: 1040px;
+            margin: 0 auto 88px;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 28px;
+            border: 1px solid #e2e8f0;
+            transition: box-shadow .2s, transform .2s;
+        }
+
+            .module-card:hover {
+                box-shadow: 0 8px 32px rgba(0,0,0,.08);
+                transform: translateY(-2px);
+            }
+
+        .module-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #eff6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+
+        .module-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .module-card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.55;
+        }
+
+        .why-section {
+            background: #0f172a;
+            padding: 72px 24px;
+            margin-bottom: 88px;
+        }
+
+        .why-inner {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .why-section .section-label {
+            color: #60a5fa;
+        }
+
+        .why-section .section-title {
+            color: #fff;
+        }
+
+        .why-section .section-sub {
+            color: #94a3b8;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 32px;
+        }
+
+        .why-item {
+            text-align: center;
+        }
+
+        .why-number {
+            font-size: 42px;
+            font-weight: 800;
+            color: #60a5fa;
+            margin-bottom: 8px;
+            letter-spacing: -.02em;
+        }
+
+        .why-item h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .why-item p {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        .pricing {
+            max-width: 960px;
+            margin: 0 auto 88px;
+            padding: 0 24px;
+        }
+
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 48px;
+        }
+
+        .pricing-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            border: 1.5px solid #e2e8f0;
+            position: relative;
+        }
+
+            .pricing-card.featured {
+                border-color: #1a56db;
+                box-shadow: 0 0 0 4px #1a56db18;
+            }
+
+        .featured-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a56db;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .pricing-tier {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a56db;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 8px;
+        }
+
+        .pricing-price {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+            .pricing-price span {
+                font-size: 14px;
+                font-weight: 500;
+                color: #64748b;
+            }
+
+        .pricing-desc {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .pricing-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+            .pricing-features li {
+                font-size: 14px;
+                color: #374151;
+                display: flex;
+                gap: 8px;
+            }
+
+                .pricing-features li::before {
+                    content: "✓";
+                    color: #1a56db;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                }
+
+        footer {
+            background: #fff;
+            border-top: 1px solid #e2e8f0;
+            padding: 28px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+            footer p {
+                font-size: 13px;
+                color: #94a3b8;
+            }
+
+            footer a {
+                color: #1a56db;
+                text-decoration: none;
+                font-size: 13px;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Ribbon linking back to the widget project -->
+    <div class="ribbon">
+        🤖 The chat assistant on this page is powered by <a href="/">AiChatWidget</a> — open-source, self-hosted AI chat for any website.
+    </div>
+
+    <nav>
+        <a href="/novasuite.html" class="logo">
+            <div class="logo-icon">N</div>
+            <span class="logo-text">Nova<span>Suite</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="#modules">Modules</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact">Contact</a>
+            <a href="#pricing" class="nav-cta">Book a Demo →</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-badge">🏭 Built for Manufacturing &amp; Distribution</div>
+        <h1>Run Your Entire Business<br />from <em>One System</em></h1>
+        <p>NovaSuite is a fully on-premises ERP for growing manufacturers and distributors. CRM, inventory, orders, finance and MRP — all in one place, all on your own servers.</p>
+        <div class="hero-actions">
+            <a href="#pricing" class="btn-primary">Book a Demo</a>
+            <a href="#modules" class="btn-ghost">Explore Modules</a>
+        </div>
+    </section>
+
+    <div class="trust-bar">
+        <div class="trust-item">🔒 100% On-Premises</div>
+        <div class="trust-item">📊 ISO 27001 Certified</div>
+        <div class="trust-item">🚫 No Monthly SaaS Fees</div>
+        <div class="trust-item">🗄️ SQL Server Backend</div>
+        <div class="trust-item">🌐 No Cloud Dependency</div>
+    </div>
+
+    <section id="modules">
+        <div class="section-label">Modules</div>
+        <div class="section-title">Everything your business needs</div>
+        <div class="section-sub">All modules included in one licence. No per-feature add-ons, no hidden costs.</div>
+        <div class="modules">
+            <div class="module-card"><div class="module-icon">👥</div><h3>CRM</h3><p>Track leads, contacts, deals and full communication history. Never lose a sales opportunity.</p></div>
+            <div class="module-card"><div class="module-icon">📦</div><h3>Inventory &amp; WMS</h3><p>Real-time stock across multiple locations. Cycle counting, reorder automation, bin-level tracking.</p></div>
+            <div class="module-card"><div class="module-icon">📋</div><h3>Order Management</h3><p>Sales orders, purchase orders, fulfilment and returns — all linked to inventory and finance.</p></div>
+            <div class="module-card"><div class="module-icon">💰</div><h3>Finance</h3><p>AP, AR, general ledger, bank reconciliation and cost accounting. Close your books faster.</p></div>
+            <div class="module-card"><div class="module-icon">🏭</div><h3>Manufacturing &amp; MRP</h3><p>Multi-level BOM, demand-driven MRP, work orders, production scheduling and quality control.</p></div>
+            <div class="module-card"><div class="module-icon">📈</div><h3>Reporting &amp; BI</h3><p>80+ built-in reports and customisable KPI dashboards. Direct Power BI connector included.</p></div>
+        </div>
+    </section>
+
+    <section class="why-section">
+        <div class="why-inner">
+            <div class="section-label">Why On-Premises?</div>
+            <div class="section-title">You own your data. Permanently.</div>
+            <div class="section-sub">SaaS ERP means paying forever and trusting a third party with your data. NovaSuite is different.</div>
+            <div class="why-grid">
+                <div class="why-item"><div class="why-number">$0</div><h4>Monthly Fees</h4><p>Perpetual licence — pay once, use forever.</p></div>
+                <div class="why-item"><div class="why-number">100%</div><h4>Data Sovereignty</h4><p>Your data on your hardware. No third party ever touches it.</p></div>
+                <div class="why-item"><div class="why-number">0</div><h4>Cloud Dependencies</h4><p>Runs without internet. Perfect for air-gapped environments.</p></div>
+                <div class="why-item"><div class="why-number">∞</div><h4>Users Included</h4><p>Enterprise plan: unlimited named users, no per-seat fees.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" style="padding: 0 24px;">
+        <div class="section-label">Pricing</div>
+        <div class="section-title">Simple, perpetual licensing</div>
+        <div class="section-sub">One-time licence fee. No per-user monthly charges. You own the software.</div>
+        <div class="pricing">
+            <div class="pricing-cards">
+                <div class="pricing-card">
+                    <div class="pricing-tier">Starter</div>
+                    <div class="pricing-price">$8,500 <span>one-time</span></div>
+                    <div class="pricing-desc">Up to 15 users. Ideal for small teams replacing spreadsheets.</div>
+                    <ul class="pricing-features">
+                        <li>CRM, Inventory, Orders</li>
+                        <li>Basic Finance module</li>
+                        <li>12 months Software Assurance</li>
+                        <li>Email support, 5-day SLA</li>
+                    </ul>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="featured-badge">Most Popular</div>
+                    <div class="pricing-tier">Professional</div>
+                    <div class="pricing-price">$22,000 <span>one-time</span></div>
+                    <div class="pricing-desc">Up to 50 users. Full-featured for growing operations teams.</div>
+                    <ul class="pricing-features">
+                        <li>All modules including advanced Finance</li>
+                        <li>12 months Software Assurance</li>
+                        <li>Phone + email, 2-day SLA</li>
+                        <li>20 hours onboarding included</li>
+                    </ul>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-tier">Enterprise</div>
+                    <div class="pricing-price">Custom <span>contact us</span></div>
+                    <div class="pricing-desc">Unlimited users. Full implementation included. Multi-site ready.</div>
+                    <ul class="pricing-features">
+                        <li>All modules + Manufacturing MRP</li>
+                        <li>Dedicated account manager</li>
+                        <li>24/7 support, 1-hour critical SLA</li>
+                        <li>Custom integrations (EDI, WMS)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" style="max-width:640px; margin:72px auto 88px; padding:0 24px; text-align:center;">
+        <div class="section-label">Get in Touch</div>
+        <div class="section-title">Ready to see it in action?</div>
+        <div class="section-sub">Chat with Nova using the button in the bottom right — or reach us directly.</div>
+        <p style="font-size:15px; color:#475569;">📧 <a href="mailto:hello@novasuite.com" style="color:#1a56db;">hello@novasuite.com</a> &nbsp;·&nbsp; 📞 +1 800 668 2783</p>
+    </section>
+
+    <footer>
+        <p>© 2025 NovaSuite. All rights reserved. · Chat powered by <a href="/">AiChatWidget</a></p>
+        <div style="display:flex;gap:20px;">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Use</a>
+            <a href="/">AiChatWidget Project</a>
+        </div>
+    </footer>
+
+    <!-- AiChatWidget embedded as NovaSuite's sales assistant -->
+    <script src="/js/ai-chat-widget.js"
+            data-api="https://localhost:54036"
+            data-title="NovaSuite Assistant"
+            data-subtitle="Ask about our software"
+            data-color="#1a56db"
+            data-welcome="👋 Hi! I'm Nova, NovaSuite's AI assistant. Ask me about our modules, pricing, implementation timeline, or anything else."
+            data-quick='["What modules are included?","How much does it cost?","How long is implementation?","Is there a free trial?"]'
+            defer>
+    </script>
+
+</body>
+</html>

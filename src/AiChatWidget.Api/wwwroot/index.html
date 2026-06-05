@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AiChatWidget — Self-Hosted AI Chat for Any Website</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        nav {
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 40px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: #1a56db;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+            .logo-text span {
+                color: #1a56db;
+            }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+            .nav-links a {
+                text-decoration: none;
+                color: #64748b;
+                font-size: 14px;
+                font-weight: 500;
+                transition: color .15s;
+            }
+
+                .nav-links a:hover {
+                    color: #1a56db;
+                }
+
+                .nav-links a.nav-demo {
+                    background: #1a56db;
+                    color: #fff !important;
+                    padding: 9px 20px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    text-decoration: none;
+                    transition: filter .15s;
+                }
+
+                    .nav-links a.nav-demo:hover {
+                        color: #fff !important;
+                        filter: brightness(1.1);
+                    }
+
+                .nav-links a.nav-gh {
+                    background: #0f172a;
+                    color: #fff !important;
+                    padding: 9px 20px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    text-decoration: none;
+                    transition: filter .15s;
+                }
+
+                    .nav-links a.nav-gh:hover {
+                        color: #fff !important;
+                        filter: brightness(1.3);
+                    }
+
+        @media (max-width: 640px) {
+            .nav-links a:not(.nav-demo):not(.nav-gh) {
+                display: none;
+            }
+        }
+
+        .hero {
+            max-width: 800px;
+            margin: 96px auto 64px;
+            padding: 0 24px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #1a56db;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 5.5vw, 58px);
+            font-weight: 800;
+            line-height: 1.08;
+            margin-bottom: 22px;
+            letter-spacing: -.03em;
+        }
+
+            .hero h1 em {
+                font-style: normal;
+                color: #1a56db;
+            }
+
+        .hero p {
+            font-size: 19px;
+            color: #475569;
+            max-width: 560px;
+            margin: 0 auto 40px;
+            line-height: 1.65;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+        }
+
+        .btn-dark {
+            background: #0f172a;
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: filter .15s;
+        }
+
+            .btn-dark:hover {
+                filter: brightness(1.3);
+            }
+
+        .btn-blue {
+            background: #1a56db;
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: filter .15s;
+        }
+
+            .btn-blue:hover {
+                filter: brightness(1.1);
+            }
+
+        .btn-ghost {
+            background: #fff;
+            color: #0f172a;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1.5px solid #e2e8f0;
+            transition: border-color .15s;
+        }
+
+            .btn-ghost:hover {
+                border-color: #94a3b8;
+            }
+
+        /* Live demo banner */
+        .demo-banner {
+            background: #0f172a;
+            border-radius: 14px;
+            padding: 24px 32px;
+            max-width: 720px;
+            margin: 0 auto 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .demo-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .demo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            flex-shrink: 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .3
+            }
+        }
+
+        .demo-banner-left p {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .demo-banner-left span {
+            color: #94a3b8;
+            font-size: 13px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 0;
+            justify-content: center;
+            margin: 0 auto 88px;
+            max-width: 720px;
+            padding: 0 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .stat {
+            flex: 1;
+            padding: 32px 16px;
+            text-align: center;
+            border-right: 1px solid #e2e8f0;
+        }
+
+            .stat:last-child {
+                border-right: none;
+            }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -.02em;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        @media (max-width: 560px) {
+            .stats {
+                flex-direction: column;
+            }
+
+            .stat {
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+                .stat:last-child {
+                    border-bottom: none;
+                }
+        }
+
+        .section-label {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a56db;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: clamp(26px, 3.5vw, 36px);
+            font-weight: 800;
+            margin-bottom: 14px;
+            letter-spacing: -.02em;
+        }
+
+        .section-sub {
+            text-align: center;
+            color: #64748b;
+            font-size: 17px;
+            max-width: 520px;
+            margin: 0 auto 48px;
+        }
+
+        .features {
+            max-width: 1000px;
+            margin: 0 auto 88px;
+            padding: 0 24px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 28px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .feature-icon {
+            font-size: 26px;
+            margin-bottom: 14px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .modes {
+            background: #0f172a;
+            padding: 72px 24px;
+            margin-bottom: 88px;
+        }
+
+        .modes-inner {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        .modes .section-title {
+            color: #fff;
+        }
+
+        .modes .section-sub {
+            color: #94a3b8;
+        }
+
+        .modes .section-label {
+            color: #60a5fa;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .mode-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mode-card {
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 28px;
+            border: 1px solid #334155;
+        }
+
+        .mode-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+            .mode-tag.plain {
+                background: #334155;
+                color: #94a3b8;
+            }
+
+            .mode-tag.rag {
+                background: #1d4ed8;
+                color: #bfdbfe;
+            }
+
+        .mode-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .mode-card p {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .mode-card ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .mode-card li {
+            font-size: 13px;
+            color: #cbd5e1;
+            display: flex;
+            gap: 8px;
+        }
+
+            .mode-card li::before {
+                content: "→";
+                color: #60a5fa;
+                flex-shrink: 0;
+            }
+
+        .mode-toggle {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+            .mode-toggle code {
+                background: #1e293b;
+                color: #60a5fa;
+                padding: 3px 10px;
+                border-radius: 6px;
+                font-size: 13px;
+            }
+
+        .snippet {
+            max-width: 680px;
+            margin: 0 auto 88px;
+            padding: 0 24px;
+        }
+
+        .code-block {
+            background: #0f172a;
+            border-radius: 14px;
+            padding: 28px;
+            margin-top: 28px;
+            overflow-x: auto;
+        }
+
+            .code-block code {
+                font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+                font-size: 13px;
+                color: #e2e8f0;
+                line-height: 1.8;
+                white-space: pre;
+            }
+
+        .attr {
+            color: #7dd3fc;
+        }
+
+        .val {
+            color: #86efac;
+        }
+
+        .tag {
+            color: #f9a8d4;
+        }
+
+        footer {
+            background: #fff;
+            border-top: 1px solid #e2e8f0;
+            padding: 28px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+            footer p {
+                font-size: 13px;
+                color: #94a3b8;
+            }
+
+            footer a {
+                color: #1a56db;
+                text-decoration: none;
+                font-size: 13px;
+            }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">
+            <div class="logo-icon">🤖</div>
+            <span class="logo-text">Ai<span>ChatWidget</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#modes">Plain vs RAG</a>
+            <a href="#embed">Embed</a>
+            <a href="/novasuite.html" class="nav-demo">Live Demo →</a>
+            <a href="https://github.com/your-org/ai-chat-widget" target="_blank" class="nav-gh">GitHub</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-badge">✨ Open Source · MIT Licence · Zero Cloud</div>
+        <h1>AI Chat for Your Website.<br /><em>No SaaS. No API Keys.</em></h1>
+        <p>A self-hosted chat widget powered by Ollama. Drop one script tag on any page. Your data never leaves your server.</p>
+        <div class="hero-actions">
+            <a href="https://github.com/your-org/ai-chat-widget" target="_blank" class="btn-dark">⭐ Star on GitHub</a>
+            <a href="/novasuite.html" class="btn-blue">See Live Demo</a>
+            <a href="#embed" class="btn-ghost">Embed code</a>
+        </div>
+    </section>
+
+    <!-- Live demo banner -->
+    <div style="max-width:720px; margin: 0 auto 72px; padding: 0 24px;">
+        <div class="demo-banner">
+            <div class="demo-banner-left">
+                <div class="demo-dot"></div>
+                <div>
+                    <p>Live demo running on NovaSuite</p>
+                    <span>See how AiChatWidget looks embedded on a real company website</span>
+                </div>
+            </div>
+            <a href="/novasuite.html" style="background:#1a56db; color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap;">Visit NovaSuite →</a>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="stat-value">1</div><div class="stat-label">Script tag to embed</div></div>
+        <div class="stat"><div class="stat-value">$0</div><div class="stat-label">Monthly cost</div></div>
+        <div class="stat"><div class="stat-value">2</div><div class="stat-label">Models needed</div></div>
+        <div class="stat"><div class="stat-value">100%</div><div class="stat-label">On-premises</div></div>
+    </div>
+
+    <section class="features" id="features">
+        <div class="section-label">Features</div>
+        <div class="section-title">Everything you need, nothing you don't</div>
+        <div class="section-sub">Built with .NET 8 and Ollama. A proper Visual Studio solution you can open, extend and deploy.</div>
+        <div class="feature-grid">
+            <div class="feature-card"><div class="feature-icon">🏠</div><h3>100% On-Premises</h3><p>Runs entirely on your own server. No data ever leaves your network. No third-party API calls.</p></div>
+            <div class="feature-card"><div class="feature-icon">🧠</div><h3>RAG Support</h3><p>Index your docs with <code>nomic-embed-text</code>. The bot searches your actual content at query time and shows source citations.</p></div>
+            <div class="feature-card"><div class="feature-icon">📋</div><h3>Lead Capture</h3><p>Detects buying intent automatically. Shows a contact form and saves name, email, phone and notes to your own SQL Server.</p></div>
+            <div class="feature-card"><div class="feature-icon">⬇️</div><h3>Download Conversations</h3><p>Visitors can export the full chat as <code>.txt</code> or <code>.json</code> directly from the widget header.</p></div>
+            <div class="feature-card"><div class="feature-icon">⚙️</div><h3>Config-Driven</h3><p>Bot name, persona, knowledge base, colours and quick replies — all in <code>appsettings.json</code>. No code changes needed.</p></div>
+            <div class="feature-card"><div class="feature-icon">💬</div><h3>Conversation Memory</h3><p>Full session history sent each turn so the bot remembers context throughout the conversation.</p></div>
+        </div>
+    </section>
+
+    <section class="modes" id="modes">
+        <div class="modes-inner">
+            <div class="section-label">Two Modes</div>
+            <div class="section-title" style="color:#fff;">Plain mode or RAG — your choice</div>
+            <div class="section-sub">One config flag. Restart the app. That's it.</div>
+            <div class="mode-cards">
+                <div class="mode-card">
+                    <span class="mode-tag plain">Plain mode</span>
+                    <h3>Static knowledge base</h3>
+                    <p>The bot answers from a short summary you write in <code>appsettings.json</code>. No embedding model needed.</p>
+                    <ul>
+                        <li>Only <code>llama3.1:8b</code> required</li>
+                        <li>5-minute setup</li>
+                        <li>Great for simple FAQs</li>
+                        <li>Best when knowledge fits in a few paragraphs</li>
+                    </ul>
+                </div>
+                <div class="mode-card">
+                    <span class="mode-tag rag">RAG mode</span>
+                    <h3>Document retrieval</h3>
+                    <p>Your docs are chunked, embedded and stored in SQL Server. The bot searches them at query time and cites sources.</p>
+                    <ul>
+                        <li>Adds <code>nomic-embed-text</code></li>
+                        <li>~20 minute setup</li>
+                        <li>Accurate answers from rich docs</li>
+                        <li>Shows which source chunk was used</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mode-toggle">Switch with one line: <code>"Rag": { "Enabled": true }</code></div>
+        </div>
+    </section>
+
+    <section class="snippet" id="embed">
+        <div class="section-label">Embed</div>
+        <div class="section-title">Add it to any website in 30 seconds</div>
+        <div class="section-sub">Paste before <code>&lt;/body&gt;</code>. Works with any framework, CMS or static site.</div>
+        <div class="code-block">
+            <code>
+                <span class="tag">&lt;script</span>
+                <span class="attr">src</span>=<span class="val">"https://your-api.com/ai-chat-widget.js"</span>
+                <span class="attr">data-api</span>=<span class="val">"https://your-api.com"</span>
+                <span class="attr">data-title</span>=<span class="val">"Sales Assistant"</span>
+                <span class="attr">data-color</span>=<span class="val">"#1a56db"</span>
+                <span class="attr">data-welcome</span>=<span class="val">"Hi! How can I help you today?"</span>
+                <span class="attr">data-quick</span>=<span class="val">'["Pricing","Book a demo","How it works"]'</span>
+                defer<span class="tag">&gt;&lt;/script&gt;</span>
+            </code>
+        </div>
+    </section>
+
+    <footer>
+        <p>AiChatWidget — open source, MIT licence. Built with .NET 8 + Ollama.</p>
+        <div style="display:flex;gap:20px;">
+            <a href="https://github.com/your-org/ai-chat-widget" target="_blank">GitHub</a>
+            <a href="https://github.com/your-org/ai-chat-widget/blob/main/README.md" target="_blank">Docs</a>
+            <a href="/novasuite.html">Live Demo</a>
+        </div>
+    </footer>
+
+    <!-- AiChatWidget — same demo as NovaSuite page so visitors can try it here too -->
+    <script src="/js/ai-chat-widget.js"
+            data-api="https://localhost:54036"
+            data-title="AiChatWidget Demo"
+            data-subtitle="Try the live demo"
+            data-color="#1a56db"
+            data-welcome="👋 Hi! I'm a live demo of AiChatWidget, configured as NovaSuite's assistant. Ask me anything about modules, pricing or implementation."
+            data-quick='["What modules are included?","How much does it cost?","How long is implementation?","Is there a free trial?"]'
+            defer>
+    </script>
+
+</body>
+</html>
