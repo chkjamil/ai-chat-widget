@@ -27,7 +27,7 @@ This project ships with two operating modes controlled by a **single config flag
 | | Plain Mode | RAG Mode |
 |---|---|---|
 | **How it knows your business** | Static text in `appsettings.json` | Your actual documents, chunked & embedded |
-| **Models needed** | `llama3.1:8b` only | `llama3.1:8b` + `nomic-embed-text` |
+| **Models needed** | `llama3.2:3b` only | `llama3.2:3b` + `nomic-embed-text` |
 | **Best for** | Getting started quickly | Accurate answers from rich documentation |
 | **Setup time** | 5 minutes | ~20 minutes (index your docs) |
 | **Shows source citations** | No | Yes — each reply links to source chunks |
@@ -64,7 +64,7 @@ ASP.NET Core API         (your on-prem server, Nginx + SSL)
                               │
                          Injected into system prompt
                               │
-                         llama3.1:8b generates grounded reply
+                         llama3.2:3b generates grounded reply
                               │
       ┌──────────────────────┘
       │
@@ -133,8 +133,9 @@ AiChatWidget.sln
         │   ├── RagService.cs         ← chunk, embed, store, retrieve knowledge docs
         │   └── LeadService.cs        ← MSSQL lead persistence
         ├── wwwroot/
-        │   ├── ai-chat-widget.js     ← Embeddable widget (vanilla JS, no deps)
-        │   └── demo.html             ← Live demo page (same-origin, no CORS)
+        │   ├── js/ai-chat-widget.js  ← Embeddable widget (vanilla JS, no deps)
+        │   └── index.html            ← Widget page (same-origin, no CORS)
+        │   └── novasuite.html        ← Demo page (same-origin, no CORS)
         ├── Program.cs                ← DI wiring, conditional RAG registration
         ├── appsettings.json          ← ALL configuration lives here
         └── appsettings.Development.json
@@ -176,13 +177,13 @@ sudo systemctl start ollama
 
 **Plain mode — one model:**
 ```bash
-ollama pull llama3.1:8b
-# ~4.7 GB download, uses ~5 GB VRAM at runtime
+ollama pull llama3.2:3b
+# ~2 GB download, uses ~5 GB VRAM at runtime
 ```
 
 **RAG mode — two models:**
 ```bash
-ollama pull llama3.1:8b        # The language model (chat)
+ollama pull llama3.2:3b        # The language model (chat)
 ollama pull nomic-embed-text   # The embedding model (~270 MB, <1 GB VRAM)
 ```
 
@@ -191,7 +192,7 @@ Both models together use approximately **6 GB VRAM**, well within a 16 GB GPU.
 **Verify both are available:**
 ```bash
 ollama list
-# Should show: llama3.1:8b and nomic-embed-text
+# Should show: llama3.2:3b and nomic-embed-text
 ```
 
 ---
@@ -202,7 +203,7 @@ No embedding model needed. The bot answers from static text in `appsettings.json
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/your-org/ai-chat-widget.git
+git clone https://github.com/chkjamil/ai-chat-widget.git
 cd ai-chat-widget
 
 # 2. Edit the connection string in appsettings.json
@@ -217,7 +218,7 @@ cd src/AiChatWidget.Api
 dotnet run
 
 # 5. Open the demo
-# http://localhost:5000/demo.html
+# https://localhost:54036/index.html
 ```
 
 The `ChatLeads` table is created in SQL Server automatically on first run.
@@ -255,13 +256,13 @@ Setting `AutoSeedOnEmpty: true` automatically loads the 8 sample documents on fi
 
 ```bash
 dotnet run
-# You should see: "AiChatWidget started — RAG mode (nomic-embed-text + llama3.1:8b)"
+# You should see: "AiChatWidget started — RAG mode (nomic-embed-text + llama3.2:3b)"
 ```
 
 ### Step 4 — Verify the knowledge base was seeded
 
 ```
-GET http://localhost:5000/api/rag/status
+GET https://localhost:54036/api/rag/status
 ```
 
 Expected response:
@@ -277,7 +278,7 @@ Expected response:
 ### Step 5 — Test retrieval (optional but recommended)
 
 ```
-POST http://localhost:5000/api/rag/search
+POST https://localhost:54036/api/rag/search
 Content-Type: application/json
 
 { "query": "how much does the professional plan cost?", "topK": 3 }
@@ -290,7 +291,7 @@ This lets you tune `MinScore` and `ChunkSize` before going live. Scores above `0
 Replace the sample data with your real content by calling the index endpoint:
 
 ```bash
-curl -X POST http://localhost:5000/api/rag/index \
+curl -X POST https://localhost:54036/api/rag/index \
   -H "Content-Type: application/json" \
   -d '{
     "documentId": "my-pricing-page",
@@ -350,7 +351,7 @@ System prompt:
     "[Source 2: Pricing & Plans (63%)] Professional plan includes phone support..."
             │
             ▼
-llama3.1:8b answers with grounded, specific information
+llama3.2:3b answers with grounded, specific information
 ```
 
 RAG is better when you have more content than fits in a system prompt, need accurate answers from detailed docs, or want to show users which source the answer came from.
@@ -414,7 +415,7 @@ Add or remove sections freely. Each section becomes a heading in the system prom
 ```json
 "Ollama": {
   "BaseUrl":       "http://localhost:11434",
-  "Model":         "llama3.1:8b",
+  "Model":         "llama3.2:3b",
   "EmbedModel":    "nomic-embed-text",
   "Temperature":   "0.4",
   "ContextWindow": "4096"
@@ -480,7 +481,7 @@ server {
     # limit_req_zone $binary_remote_addr zone=chat:10m rate=5r/s;
     location /api/ {
         limit_req zone=chat burst=10 nodelay;
-        proxy_pass         http://127.0.0.1:5000;
+        proxy_pass         http://127.0.0.1:54036;
         proxy_http_version 1.1;
         proxy_set_header   Host              $host;
         proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
@@ -490,7 +491,7 @@ server {
 
     # Serve the widget JS
     location ~* \.(js|html)$ {
-        proxy_pass http://127.0.0.1:5000;
+        proxy_pass http://127.0.0.1:54036;
     }
 }
 
